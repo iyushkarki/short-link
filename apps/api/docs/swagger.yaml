@@ -1,0 +1,141 @@
+basePath: /api/v1
+definitions:
+  shortener.ShortenRequest:
+    properties:
+      url:
+        type: string
+    required:
+    - url
+    type: object
+host: localhost:4000
+info:
+  contact: {}
+  description: A robust URL shortener API in Go.
+  title: ShortLink API
+  version: "1.0"
+paths:
+  /{code}:
+    get:
+      description: Redirects to the original URL based on the short code
+      parameters:
+      - description: Short Code
+        in: path
+        name: code
+        required: true
+        type: string
+      responses:
+        "302":
+          description: Found
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Redirect to original URL
+      tags:
+      - redirect
+  /analytics/global:
+    get:
+      description: Get total URLs and total clicks across the system
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              format: int64
+              type: integer
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Global Stats
+      tags:
+      - analytics
+  /shorten:
+    post:
+      consumes:
+      - application/json
+      description: Generates a short code for a given URL
+      parameters:
+      - description: URL to shorten
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/shortener.ShortenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Shorten a URL
+      tags:
+      - shortener
+  /stats/{url_id}:
+    get:
+      description: Get click stats and visit logs for a URL
+      parameters:
+      - description: URL ID (UUID)
+        in: path
+        name: url_id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get URL Stats
+      tags:
+      - analytics
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: X-API-Key
+    type: apiKey
+swagger: "2.0"
